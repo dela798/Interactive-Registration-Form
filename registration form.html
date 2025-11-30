@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form Validation with Dark Mode</title>
+
+    <style>
+        /* General Body & Container */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            color: #333; /* Default text color for light mode */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            transition: background-color 0.3s, color 0.3s; /* Smooth transition for dark mode */
+        }
+
+        .container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+            position: relative; /* Needed for positioning the dark mode toggle button */
+            transition: background-color 0.3s, box-shadow 0.3s; /* Smooth transition for dark mode */
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            transition: color 0.3s;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+            transition: color 0.3s;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; 
+            background-color: #fff; /* Default input background */
+            color: #333; /* Default input text color */
+            transition: background-color 0.3s, color 0.3s, border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        /* Dynamic Feedback Error Styling */
+        .error-text {
+            color: #e74c3c;
+            font-size: 0.9em;
+            margin-top: 5px;
+            display: block;
+        }
+
+        button[type="submit"] {
+            width: 100%;
+            padding: 10px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+            transition: background-color 0.3s;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #2980b9;
+        }
+
+        /* Utility Class for Hiding Elements */
+        .hidden {
+            display: none;
+        }
+
+        /* Success Message Styling */
+        #successMessage {
+            text-align: center;
+            padding: 20px;
+            border: 2px solid #2ecc71;
+            color: #2ecc71;
+            border-radius: 8px;
+            margin-top: 20px;
+            background-color: #e8ffee; /* Light background for success message */
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        #successMessage h2 {
+            color: #2ecc71;
+            transition: color 0.3s;
+        }
+
+        /* --- Dark Mode Toggle Button --- */
+        #darkModeToggle {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1px solid #ccc;
+            background-color: #f0f0f0;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2em;
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+            color: #333; /* Default icon color */
+            padding: 0; /* Remove default button padding */
+        }
+
+        #darkModeToggle:hover {
+            background-color: #e0e0e0;
+        }
+
+        /* Icon Styling for Moon/Sun */
+        #darkModeToggle .icon {
+            display: block;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-style: normal; /* Override default italic for <i> */
+        }
+
+        /* Moon Icon (Light Mode) - uses a simple crescent shape */
+        #darkModeToggle .icon.moon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #444; /* Dark circle */
+            position: relative;
+            box-shadow: 2px 2px 0 0 #fff inset; /* Creates the crescent by faking an inner shadow */
+            transform: rotate(-45deg); /* Adjust for a better crescent angle */
+            border: none; /* No outer border for the moon shape */
+        }
+
+        /* Sun Icon (Dark Mode) - uses a simple circle with rays */
+        #darkModeToggle .icon.sun {
+            width: 24px; /* Slightly larger for the sun */
+            height: 24px;
+            border-radius: 50%;
+            background: #f39c12; /* Sun color */
+            position: relative;
+            box-shadow: 0 0 0 2px #f39c12; /* Glow effect */
+        }
+        #darkModeToggle .icon.sun::before,
+        #darkModeToggle .icon.sun::after {
+            content: '';
+            position: absolute;
+            background: #f39c12;
+            border-radius: 1px;
+        }
+        /* Horizontal and vertical rays */
+        #darkModeToggle .icon.sun::before {
+            width: 30px; height: 4px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+        }
+        #darkModeToggle .icon.sun::after {
+            width: 30px; height: 4px;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) rotate(90deg);
+        }
+        /* Diagonal rays (optional, for more complex sun) */
+        /*
+        #darkModeToggle .icon.sun-beams::nth-child(2) { transform: translate(-50%, -50%) rotate(45deg); }
+        #darkModeToggle .icon.sun-beams::nth-child(3) { transform: translate(-50%, -50%) rotate(135deg); }
+        */
+
+        /* --- Dark Mode Styles --- */
+        body.dark-mode {
+            background-color: #282c36;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .container {
+            background: #3c414d;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+        }
+
+        body.dark-mode h1 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode label {
+            color: #c0c0c0;
+        }
+
+        body.dark-mode input[type="text"],
+        body.dark-mode input[type="email"],
+        body.dark-mode input[type="password"] {
+            background-color: #4a4f5d;
+            border-color: #666;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode input[type="text"]:focus,
+        body.dark-mode input[type="email"]:focus,
+        body.dark-mode input[type="password"]:focus {
+            border-color: #5dade2;
+        }
+
+        body.dark-mode button[type="submit"] {
+            background-color: #5dade2;
+        }
+
+        body.dark-mode button[type="submit"]:hover {
+            background-color: #3498db;
+        }
+        
+        body.dark-mode #successMessage {
+            background-color: #1a4d2e; /* Darker background for success */
+            border-color: #27ae60;
+            color: #2ecc71;
+        }
+        body.dark-mode #successMessage h2 {
+            color: #2ecc71;
+        }
+
+        body.dark-mode #darkModeToggle {
+            background-color: #5c626d;
+            border-color: #888;
+            color: #f39c12; /* Sun icon color */
+        }
+        body.dark-mode #darkModeToggle:hover {
+            background-color: #6e7582;
+        }
+        /* In dark mode, hide the moon and show the sun */
+        body.dark-mode #darkModeToggle .icon.moon { display: none; }
+        body.dark-mode #darkModeToggle .icon.sun { display: flex; } /* Ensure sun is visible */
+
+        /* In light mode, hide the sun and show the moon */
+        #darkModeToggle .icon.sun { display: none; } /* Default is light mode, so hide sun */
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <button id="darkModeToggle" aria-label="Toggle dark mode">
+            <span class="icon moon"></span>
+            <span class="icon sun"></span>
+        </button>
+
+        <h1>User Registration</h1>
+
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" required oninput="validateField('name')">
+                <small class="error-text" id="nameError"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" required onblur="validateField('email')">
+                <small class="error-text" id="emailError"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required oninput="validateField('password')">
+                <small class="error-text" id="passwordError"></small>
+            </div>
+
+            <button type="submit">Register</button>
+        </form>
+
+        <div id="successMessage" class="hidden">
+            <h2>🎉 Registration Successful!</h2>
+            <p>Your account has been created.</p>
+            <p id="userData"></p>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const successMessage = document.getElementById('successMessage');
+        const userDataDisplay = document.getElementById('userData');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const body = document.body;
+
+        // --- Dark Mode Logic ---
+        function setDarkMode(isDark) {
+            if (isDark) {
+                body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Check for saved theme preference on load
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            setDarkMode(true);
+        } else {
+            setDarkMode(false); // Ensure light mode is set if no preference or 'light'
+        }
+
+        // Toggle dark mode on button click
+        darkModeToggle.addEventListener('click', () => {
+            setDarkMode(!body.classList.contains('dark-mode'));
+        });
+
+
+        // --- Form Validation & Submission Logic ---
+
+        // Attach the 'submit' event listener
+        form.addEventListener('submit', function(e) {
+            e.preventDefault(); 
+            
+            // Attempt to validate all fields
+            const isValid = validateAllFields();
+
+            if (isValid) {
+                handleSuccess(); 
+            }
+        });
+
+
+        /**
+         * Validates a single field against its specific rules.
+         */
+        function validateField(fieldId) {
+            const inputElement = document.getElementById(fieldId);
+            const errorElement = document.getElementById(fieldId + 'Error');
+            let errorMessage = '';
+
+            // --- Non-Empty Check ---
+            if (inputElement.value.trim() === '') {
+                errorMessage = 'This field is required.';
+            } 
+            else if (fieldId === 'name') {
+                // Name validation (minimum 2 characters)
+                if (inputElement.value.trim().length < 2) {
+                    errorMessage = 'Name must be at least 2 characters long.';
+                }
+            }
+            else if (fieldId === 'email') {
+                // Email format validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+                if (!emailRegex.test(inputElement.value)) {
+                    errorMessage = 'Please enter a valid email format (e.g., user@domain.com).';
+                }
+            } 
+            else if (fieldId === 'password') {
+                // Password strength check (Uppercase and Number)
+                const upperCaseRegex = /[A-Z]/;
+                const numberRegex = /[0-9]/;
+
+                if (inputElement.value.length < 8) {
+                    errorMessage = 'Password must be at least 8 characters long.';
+                } else if (!upperCaseRegex.test(inputElement.value)) {
+                    errorMessage = 'Password must contain at least one uppercase letter.';
+                } else if (!numberRegex.test(inputElement.value)) {
+                    errorMessage = 'Password must contain at least one number.';
+                }
+            }
+
+            // --- Dynamic Feedback Display ---
+            errorElement.textContent = errorMessage;
+            if (errorMessage) {
+                inputElement.style.borderColor = '#e74c3c'; // Highlight input red
+            } else {
+                inputElement.style.borderColor = '#ccc'; // Reset border color
+            }
+
+            return errorMessage === '';
+        }
+
+
+        /**
+         * Runs all validation checks upon form submission.
+         */
+        function validateAllFields() {
+            const fields = ['name', 'email', 'password'];
+            let allValid = true;
+
+            // Check all fields, ensuring all validation errors are displayed simultaneously
+            fields.forEach(field => {
+                if (!validateField(field)) {
+                    allValid = false;
+                }
+            });
+
+            return allValid;
+        }
+
+
+        // --- On Success Logic (Hide form, show message, collect data) ---
+        function handleSuccess() {
+            // Collect user data
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            // Display collected data in the success message
+            userDataDisplay.innerHTML = `<strong>Name:</strong> ${name}<br><strong>Email:</strong> ${email}`;
+
+            // Hide the form
+            form.classList.add('hidden');
+
+            // Display a success message
+            successMessage.classList.remove('hidden');
+            
+            // Reset form for future use
+            form.reset();
+        }
+    </script>
+</body>
+</html>
